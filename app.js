@@ -10,7 +10,7 @@ const CONFIG = {
   issues: "",        // where people report bugs (GitHub issues, a form, …)
   ideas: "",         // where people suggest widgets
   email: "",         // e.g. "mailto:hello@example.com"
-  version: "0.9.11",
+  version: "0.9.12",
 };
 
 document.documentElement.classList.remove("no-js");
@@ -239,7 +239,7 @@ const DESK = [
   ["Video Recorder", "Records the camera and microphone to Videos\\CleanDock Recordings.", "dark", 0, "camera"],
   ["Battery Ring", "Charge level on a coloured ring, a bolt while charging.", "dark", 0, "bolt"],
   ["Big Flip Clock", "Date, hours, minutes and seconds on flip cards; your own caption.", "dark", 0],
-  ["Prayer Time", "The next prayer with a countdown, today's five times and the Hijri date; the azan at each prayer time.", "dark", 0],
+  ["Prayer Time", "The prayer whose time it is, with the time left, today's five times and the Hijri date; the azan at each prayer time.", "dark", 0],
   ["Prayer Checklist", "Tick each prayer; the month shows every day as a ring of five.", "dark", 0, "check"],
   ["Radio", "Your country's FM and AM stations online, on a dial; REC records.", "dark", 0, "play"],
   ["Tasbih Counter", "Five tasbihs: pick where to begin and how many, click to count.", "dark", 0],
@@ -891,18 +891,23 @@ if (xp) {
     const [p1, p2, p3] = SKY[period];
     xp.style.setProperty("--p1", p1); xp.style.setProperty("--p2", p2); xp.style.setProperty("--p3", p3);
     xp.dataset.p = period;
-    const left = Math.max(0, Math.ceil((at - t) / 1000)), hh = Math.floor(left / 3600), mm = Math.floor((left % 3600) / 60), ss = left % 60;
+    // The prayer whose time it is and the time left in it (Fajr's ends at sunrise); between
+    // sunrise and Dhuhr, Dhuhr and the time until it.
+    const end = cur === "fajr" ? today.sunrise : at;
+    const left = Math.max(0, Math.ceil((end - t) / 1000)), hh = Math.floor(left / 3600), mm = Math.floor((left % 3600) / 60), ss = left % 60;
     const count = hh ? `${hh}:${pad(mm)}:${pad(ss)}` : `${mm}:${pad(ss)}`;
-    const done = Math.max(0, Math.min(1, (t - from) / (at - from))), C = 2 * Math.PI * 57;
-    const nx = PRAYERS.find((p) => p[0] === next);
+    const done = Math.max(0, Math.min(1, (t - from) / (end - from))), C = 2 * Math.PI * 57;
+    const nx = PRAYERS.find((p) => p[0] === next), sh = PRAYERS.find((p) => p[0] === (cur || next));
+    const sub = cur === "fajr" ? `until sunrise ${dhakaHM(end)} · ${nx[1]} ${dhakaHM(at)}`
+      : cur ? `until ${dhakaHM(end)} · then ${nx[1]}` : `at ${dhakaHM(at)} · Sunrise was ${dhakaHM(today.sunrise)}`;
     let hijri = "";
     try { hijri = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { timeZone: DHAKA, day: "numeric", month: "long", year: "numeric" }).format(t); } catch { /* old browser */ }
     xp.innerHTML = `<div class="xp-bg"><span class="xp-band"></span><span class="xp-stars"></span></div>
       <div class="xp-top"><span class="xp-loc"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><b>Dhaka</b><span>BD</span></span><span class="xp-hij">${hijri}</span></div>
-      <div class="xp-main"><div><span class="xp-k">Next prayer</span><div class="xp-name"><b>${nx[1]}</b><span class="xar" dir="rtl">${nx[2]}</span></div>
-        <div class="xp-count">${count}</div><div class="xp-sub">at ${dhakaHM(at)} · ${cur === "fajr" ? `Fajr ends ${dhakaHM(today.sunrise)}` : `Sunrise ${dhakaHM(next === "fajr" && t > today.isha ? dayTimes(t, 1).sunrise : today.sunrise)}`}</div></div>
+      <div class="xp-main"><div><span class="xp-k">${cur ? "Current prayer" : "Next prayer"}</span><div class="xp-name"><b>${sh[1]}</b><span class="xar" dir="rtl">${sh[2]}</span></div>
+        <div class="xp-count">${count}</div><div class="xp-sub">${sub}</div></div>
         <div class="xp-ring"><svg viewBox="0 0 132 132"><circle cx="66" cy="66" r="64" class="g"/><circle cx="66" cy="66" r="57" class="t"/><circle cx="66" cy="66" r="57" class="a" stroke-dasharray="${(C * done).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 66 66)"/><circle cx="66" cy="66" r="47" class="c"/></svg>
-          <span class="xp-in">${prayerIcon(next)}<b>${Math.round(done * 100)}%</b></span></div></div>
+          <span class="xp-in">${prayerIcon(cur || next)}<b>${Math.round(done * 100)}%</b></span></div></div>
       <div class="xp-chips">${PRAYERS.map(([id, name]) => {
         const when = id === next ? at : today[id];
         const st = id === cur ? "cur" : id === next ? "next" : when < t ? "past" : "";
