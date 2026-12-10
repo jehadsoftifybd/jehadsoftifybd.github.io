@@ -1062,6 +1062,45 @@ if (xc) {
   draw();
 }
 
+/* ───────── What's new: CleanDock Music ───────── */
+(() => {
+  const win = $("#nwMusic");
+  if (!win) return;
+  // Made-up songs; each one's colours tint the glass, as the app does with a cover's colours.
+  const TRACKS = [
+    { t: "Midnight Drive", a: "Neon Coast", len: 222, c: ["#f472b6", "#7c3aed", "#1e3a8a"] },
+    { t: "Golden Hour", a: "Sunlit Rooms", len: 198, c: ["#fbbf24", "#f97316", "#be185d"] },
+    { t: "Monsoon Letters", a: "Rain Theory", len: 245, c: ["#22d3ee", "#0e7490", "#1e40af"] },
+    { t: "Paper Lanterns", a: "Kite Season", len: 211, c: ["#34d399", "#059669", "#0f766e"] },
+  ];
+  const CARDS = [
+    ["City Lights", "Neon Coast", "#f472b6,#7c3aed"], ["Slow Tide", "Harbour", "#38bdf8,#1d4ed8"], ["Saffron", "Dusk Choir", "#fbbf24,#ea580c"],
+    ["Northbound", "Kite Season", "#34d399,#0f766e"], ["Late Train", "Rain Theory", "#a78bfa,#4338ca"],
+  ];
+  $("#mmCards").innerHTML = CARDS.map(([t, a, g]) => `<span class="mm-card"><i style="--g:linear-gradient(135deg,${g})"></i><b>${t}</b><small>${a}</small></span>`).join("");
+  const stage = $(".nw-music", win), mmss = (s) => `${Math.floor(s / 60)}:${pad(s % 60)}`;
+  let n = 0, pos = 84;
+  const show = (i) => {
+    const k = TRACKS[i], art = `linear-gradient(135deg,${k.c[0]},${k.c[1]} 55%,${k.c[2]})`;
+    k.c.forEach((c, j) => stage.style.setProperty(`--a${j + 1}`, c));
+    stage.style.setProperty("--art", art);
+    $("#mmTitle").textContent = $("#mmBarTitle").textContent = k.t;
+    $("#mmArtist").textContent = `${k.a} · ${mmss(k.len)}`;
+    $("#mmBarArtist").textContent = k.a;
+    $(".mm-prog small:last-child", win).textContent = mmss(k.len);
+  };
+  show(0);
+  if (reduceMotion) return;
+  setInterval(() => {
+    pos += 1;
+    const k = TRACKS[n];
+    if (pos >= k.len) pos = 0;
+    $("#mmCur").textContent = mmss(pos);
+    $("#mmProg").style.width = (pos / k.len) * 100 + "%";
+  }, 1000);
+  setInterval(() => { n = (n + 1) % TRACKS.length; pos = 12; show(n); }, 6000);
+})();
+
 /* ───────── Reveal on scroll ───────── */
 if ("IntersectionObserver" in window && !reduceMotion) {
   // threshold 0: a block shows as soon as its top edge is a little way into the screen, however

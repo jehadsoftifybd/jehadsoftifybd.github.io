@@ -65,6 +65,7 @@
         "featureList": [
           "Replaces the Windows taskbar with a Liquid Glass dock on any screen edge",
           "115 live dock widgets in 13 categories and 30 desktop widgets",
+          "CleanDock Music: search and play music, playlists, a sleep timer and scheduled play",
           "Dynamic Island for music, recordings, Claude Code and Codex",
           "Live Search for apps, files, settings and sums (Alt + Space)",
           "Start menu with app pages, file browser, notes board and screenshot tool",
@@ -155,7 +156,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=18">
+  <link rel="stylesheet" href="styles.css?v=22">
 </head>
 <body>
 
@@ -186,7 +187,7 @@
 <section class="hero">
   <div class="hero-glow" aria-hidden="true"></div>
   <div class="wrap hero-copy reveal">
-    <a class="pill" href="#new"><span class="pill-dot"></span><span><b>New in v<span data-version>0.9.16</span></b> · Dynamic Island &amp; Live Search</span><svg class="i"><use href="#i-arrow"/></svg></a>
+    <a class="pill" href="#new"><span class="pill-dot"></span><span><b>New in v<span data-version>0.9.16</span></b> · CleanDock Music</span><svg class="i"><use href="#i-arrow"/></svg></a>
     <h1>Your Windows taskbar, rebuilt as a <span class="grad">smart dock</span>.</h1>
     <p class="lead">CleanDock puts your apps and <b data-count="dock">115</b> live widgets in one Liquid Glass bar — and <b>30</b> more widgets right on your desktop. Light, beautiful, and fully reversible.</p>
     <div class="hero-cta">
@@ -252,10 +253,52 @@
     <div class="sec-head reveal">
       <span class="eyebrow"><svg class="i"><use href="#i-spark"/></svg> New in CleanDock 0.9</span>
       <h2>More than a dock now.</h2>
-      <p>A Dynamic Island at the top of the screen, search that finds anything as you type, a dock that magnifies and moves, islands on the screen's edges, new desktop widgets for every day — and CleanDock keeps itself up to date.</p>
+      <p>A music player of its own, a Dynamic Island at the top of the screen, search that finds anything as you type, a dock that magnifies and moves, islands on the screen's edges, new desktop widgets for every day — and CleanDock keeps itself up to date.</p>
     </div>
 
     <div class="nw-grid">
+      <!-- CleanDock Music -->
+      <article class="nw-card nw-full reveal" id="nwMusic">
+        <div class="nw-stage nw-music" aria-hidden="true">
+          <div class="mm-amb" id="mmAmb"></div>
+          <div class="mm-win">
+            <aside class="mm-side">
+              <b class="mm-brand"><i class="mm-logo"></i>Music</b>
+              <span class="on"><i class="mm-ic">⌂</i>Home</span><span><i class="mm-ic">⌕</i>Search</span><span><i class="mm-ic">♪</i>Songs</span>
+              <span><i class="mm-ic">◉</i>Artists</span><span><i class="mm-ic">♡</i>Liked</span><span><i class="mm-ic">↺</i>History</span><span><i class="mm-ic">◎</i>Podcasts</span>
+              <em>Playlists</em>
+              <span><i class="mm-pl" style="--g:linear-gradient(135deg,#60a5fa,#7c3aed)"></i>Focus</span>
+              <span><i class="mm-pl" style="--g:linear-gradient(135deg,#fb923c,#e11d48)"></i>Evening drive</span>
+              <span><i class="mm-pl" style="--g:linear-gradient(135deg,#34d399,#0e7490)"></i>Workout</span>
+            </aside>
+            <div class="mm-main">
+              <div class="mm-hero">
+                <div class="mm-hero-text">
+                  <small>Trending now</small>
+                  <b id="mmTitle">Midnight Drive</b>
+                  <span id="mmArtist">Neon Coast · 3:42</span>
+                  <div class="mm-btns"><span class="mm-play">▶ Play</span><span>♡ Like</span></div>
+                </div>
+                <div class="mm-hero-art" id="mmArt"></div>
+              </div>
+              <div class="mm-row-h"><b>Trending</b><small>See all</small></div>
+              <div class="mm-cards" id="mmCards"></div>
+            </div>
+            <div class="mm-bar">
+              <span class="mm-now"><i class="mm-cover" id="mmCover"></i><span><b id="mmBarTitle">Midnight Drive</b><small id="mmBarArtist">Neon Coast</small></span></span>
+              <span class="mm-ctl"><i>⤮</i><i>⏮</i><i class="mm-pp">❚❚</i><i>⏭</i><i>↻</i></span>
+              <span class="mm-prog"><small id="mmCur">1:24</small><span><i id="mmProg"></i></span><small>3:42</small></span>
+              <span class="mm-extra"><span class="mm-eq"><i></i><i></i><i></i><i></i></span><span class="mm-sleep">☾ 30 min</span></span>
+            </div>
+          </div>
+        </div>
+        <div class="nw-txt">
+          <div class="mm-chips"><span>Playlists &amp; folders</span><span>Sleep timer</span><span>Scheduled play</span><span>On the dock</span></div>
+          <h3>CleanDock Music</h3>
+          <p>Search for any song or artist and listen in a Liquid Glass player, with the playing song's colours glowing through the glass. Home shows what's trending and tracks picked for you, beside your songs, artists, liked songs, history and podcasts. Make playlists and folders with their own colours or icons, set a sleep timer that fades the music out, or schedule music to start at a time: once, every day or on the days you choose. It sits on the dock too, with Play, Next and Previous a right-click away.</p>
+        </div>
+      </article>
+
       <!-- Dynamic Island -->
       <article class="nw-card nw-wide reveal" id="nwIsland">
         <div class="nw-stage nw-dark" aria-hidden="true">
@@ -572,6 +615,17 @@
         </div>
       </article>
       <article class="app-card reveal">
+        <div class="app-art art-music" aria-hidden="true">
+          <span class="am-cover"></span>
+          <span class="am-lines"><b></b><i></i><span class="am-prog"><i></i></span></span>
+          <span class="am-eq"><i></i><i></i><i></i><i></i><i></i></span>
+        </div>
+        <div class="app-txt">
+          <h3>CleanDock Music</h3>
+          <p>Search any song and play it in the same glass: trending and picks for you, playlists and folders, a sleep timer that fades out, and music that starts on a schedule.</p>
+        </div>
+      </article>
+      <article class="app-card reveal">
         <div class="app-art art-snap" aria-hidden="true">
           <div class="sn-area"><span class="sn-arrow"></span><span class="sn-box"></span></div>
           <div class="sn-tools"><i></i><i></i><i></i><i class="on"></i><i></i><i></i></div>
@@ -850,6 +904,6 @@
 </svg>
 
 <script src="catalog.js?v=16"></script>
-<script src="app.js?v=23"></script>
+<script src="app.js?v=24"></script>
 </body>
 </html>
