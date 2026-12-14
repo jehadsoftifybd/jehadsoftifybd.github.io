@@ -156,7 +156,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=22">
+  <link rel="stylesheet" href="styles.css?v=23">
 </head>
 <body>
 
@@ -187,7 +187,7 @@
 <section class="hero">
   <div class="hero-glow" aria-hidden="true"></div>
   <div class="wrap hero-copy reveal">
-    <a class="pill" href="#new"><span class="pill-dot"></span><span><b>New in v<span data-version>0.9.19</span></b> · CleanDock Music</span><svg class="i"><use href="#i-arrow"/></svg></a>
+    <a class="pill" href="#nwColor"><span class="pill-dot"></span><span><b>New in v<span data-version>0.9.19</span></b> · Color Picker</span><svg class="i"><use href="#i-arrow"/></svg></a>
     <h1>Your Windows taskbar, rebuilt as a <span class="grad">smart dock</span>.</h1>
     <p class="lead">CleanDock puts your apps and <b data-count="dock">115</b> live widgets in one Liquid Glass bar — and <b>30</b> more widgets right on your desktop. Light, beautiful, and fully reversible.</p>
     <div class="hero-cta">
@@ -253,7 +253,7 @@
     <div class="sec-head reveal">
       <span class="eyebrow"><svg class="i"><use href="#i-spark"/></svg> New in CleanDock 0.9</span>
       <h2>More than a dock now.</h2>
-      <p>A music player of its own, a Dynamic Island at the top of the screen, search that finds anything as you type, a dock that magnifies and moves, islands on the screen's edges, new desktop widgets for every day — and CleanDock keeps itself up to date.</p>
+      <p>A music player of its own, a colour picker for any pixel on the screen, a Dynamic Island at the top of the screen, search that finds anything as you type, a dock that magnifies and moves, islands on the screen's edges, new desktop widgets for every day — and CleanDock keeps itself up to date.</p>
     </div>
 
     <div class="nw-grid">
@@ -296,6 +296,30 @@
           <div class="mm-chips"><span>Playlists &amp; folders</span><span>Sleep timer</span><span>Scheduled play</span><span>On the dock</span></div>
           <h3>CleanDock Music</h3>
           <p>Search for any song or artist and listen in a Liquid Glass player, with the playing song's colours glowing through the glass. Home shows what's trending and tracks picked for you, beside your songs, artists, liked songs, history and podcasts. Make playlists and folders with their own colours or icons, set a sleep timer that fades the music out, or schedule music to start at a time: once, every day or on the days you choose. It sits on the dock too, with Play, Next and Previous a right-click away.</p>
+        </div>
+      </article>
+
+      <!-- Color Picker (0.9.19) -->
+      <article class="nw-card nw-full nw-split reveal" id="nwColor">
+        <div class="nw-stage cpw-stage" id="cpwStage">
+          <canvas class="cpw-pic" id="cpwPic" aria-hidden="true"></canvas>
+          <div class="cpw-loupe" id="cpwLoupe" aria-hidden="true">
+            <canvas class="cpw-lens" id="cpwLens" width="132" height="132"></canvas>
+            <span class="cpw-label"><i class="cpw-chip"></i><b class="cpw-hex">#000000</b></span>
+          </div>
+          <span class="cpw-hint" id="cpwHint" aria-hidden="true">Try it: move the pointer over the picture and click</span>
+          <div class="cpw-card" id="cpwCard">
+            <div class="cpw-head"><svg class="cpw-logo" viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="14" fill="#2f3360"/><g fill="none" stroke-width="6.5"><path d="M32 17A15 15 0 0 1 44.99 24.5" stroke="#ff5a5f"/><path d="M44.99 24.5A15 15 0 0 1 44.99 39.5" stroke="#ffb020"/><path d="M44.99 39.5A15 15 0 0 1 32 47" stroke="#ffe14d"/><path d="M32 47A15 15 0 0 1 19.01 39.5" stroke="#3ddc84"/><path d="M19.01 39.5A15 15 0 0 1 19.01 24.5" stroke="#2d9cff"/><path d="M19.01 24.5A15 15 0 0 1 32 17" stroke="#a45bff"/></g><g transform="rotate(45 32 32)" fill="#fff"><rect x="27" y="6.5" width="10" height="12" rx="5"/><rect x="24" y="18" width="16" height="4.5" rx="2.25"/><path d="M28.6 22.5h6.8v20l-2.4 7.2a1.05 1.05 0 0 1-2 0l-2.4-7.2z"/><path d="M30.4 33h3.2v9.6l-1.6 4.6-1.6-4.6z" fill="#2d9cff"/></g></svg><b>Color Picker</b><span class="cpw-x" aria-hidden="true">×</span></div>
+            <button class="cpw-swatch" type="button" id="cpwSwatch" aria-label="Copy the HEX code">#6366F1</button>
+            <div class="cpw-rows" id="cpwRows"></div>
+            <div class="cpw-foot"><span class="cpw-recent" id="cpwRecent"></span><span class="cpw-again">Pick again</span></div>
+          </div>
+        </div>
+        <div class="nw-txt">
+          <div class="mm-chips cpw-chips"><span>New in 0.9.19</span><span>Any monitor, any scale</span><span>HEX · RGB · HSL</span><span>Recent colours</span></div>
+          <h3>Color Picker <kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>C</kbd></h3>
+          <p>Pick a colour from anywhere on the screen. The screen holds still under a magnifier that shows every pixel round the pointer: move with the mouse, or one pixel at a time with the arrow keys, then click or press Enter.</p>
+          <p>The colour comes up in a small Liquid Glass card as HEX, RGB and HSL, each one click from your clipboard, with your recent colours and Pick again. Open it from the Apps window, pin it to the dock, or change the shortcut in Settings.</p>
         </div>
       </article>
 
@@ -378,7 +402,7 @@
       </article>
 
       <!-- Windows island -->
-      <article class="nw-card reveal" id="nwShelf">
+      <article class="nw-card nw-wide reveal" id="nwShelf">
         <div class="nw-stage nw-wall" aria-hidden="true">
           <div class="wi-win w1"></div><div class="wi-win w2"></div>
           <div class="wi" id="wi">
@@ -664,7 +688,7 @@
       <article class="feat reveal"><span class="fi c-cyan"><svg class="i"><use href="#i-bolt"/></svg></span><h3>Light and fast</h3><p>Built with Rust and Tauri, so it starts with Windows in a moment and stays out of your way.</p></article>
       <article class="feat reveal"><span class="fi c-pink"><svg class="i"><use href="#i-edges"/></svg></span><h3>Any edge you like</h3><p>Bottom, top, left or right. Maximized windows stop above the dock, and on a side edge the tiles stack in a column.</p></article>
       <article class="feat reveal"><span class="fi c-blue"><svg class="i"><use href="#i-palette"/></svg></span><h3>Your accent colour</h3><p>Selected buttons, rings and highlights follow the accent colour you chose in Windows Personalisation.</p></article>
-      <article class="feat reveal"><span class="fi c-green"><svg class="i"><use href="#i-term"/></svg></span><h3>Keyboard and command line</h3><p>Windows key opens Start, Alt+Space opens Live Search, Win+E opens Files, and <code>cleandock.exe</code> takes flags to move the dock, open settings or quit.</p></article>
+      <article class="feat reveal"><span class="fi c-green"><svg class="i"><use href="#i-term"/></svg></span><h3>Keyboard and command line</h3><p>Windows key opens Start, Alt+Space opens Live Search, Ctrl+Alt+C picks a colour, Win+E opens Files, and <code>cleandock.exe</code> takes flags to move the dock, open settings or quit.</p></article>
     </div>
   </div>
 </section>
@@ -904,6 +928,6 @@
 </svg>
 
 <script src="catalog.js?v=16"></script>
-<script src="app.js?v=24"></script>
+<script src="app.js?v=25"></script>
 </body>
 </html>

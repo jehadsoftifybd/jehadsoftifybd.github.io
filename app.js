@@ -1101,6 +1101,209 @@ if (xc) {
   setInterval(() => { n = (n + 1) % TRACKS.length; pos = 12; show(n); }, 6000);
 })();
 
+/* ───────── What's new: Color Picker (try it: move over the picture, click to pick) ───────── */
+(() => {
+  const stage = $("#cpwStage");
+  if (!stage) return;
+  const pic = $("#cpwPic"), cx = pic.getContext("2d", { willReadFrequently: true });
+  const loupe = $("#cpwLoupe"), lens = $("#cpwLens"), lx = lens.getContext("2d");
+  const label = $(".cpw-label", loupe), chip = $(".cpw-chip", loupe), hexEl = $(".cpw-hex", loupe);
+  const card = $("#cpwCard"), swatch = $("#cpwSwatch"), rows = $("#cpwRows"), recentEl = $("#cpwRecent"), hint = $("#cpwHint");
+  const narrow = matchMedia("(max-width: 640px)");
+  const LENS = 132, CELLS = 11, HALF = 5;
+  const COPY = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg>`;
+  const TICK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+
+  // The same three forms the app's card gives (src/colors.ts).
+  const two = (v) => v.toString(16).padStart(2, "0");
+  const toHex = ([r, g, b]) => ("#" + two(r) + two(g) + two(b)).toUpperCase();
+  const fromHex = (h) => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+  const toHsl = ([r, g, b]) => {
+    const [R, G, B] = [r / 255, g / 255, b / 255], max = Math.max(R, G, B), min = Math.min(R, G, B), d = max - min, l = (max + min) / 2;
+    let h = 0, s = 0;
+    if (d > 0) {
+      s = d / (1 - Math.abs(2 * l - 1));
+      h = (max === R ? ((G - B) / d) % 6 : max === G ? (B - R) / d + 2 : (R - G) / d + 4) * 60;
+      if (h < 0) h += 360;
+    }
+    return [Math.round(h) % 360, Math.round(s * 100), Math.round(l * 100)];
+  };
+  const formats = (c) => { const [h, s, l] = toHsl(c); return [["HEX", toHex(c)], ["RGB", `rgb(${c.join(", ")})`], ["HSL", `hsl(${h}, ${s}%, ${l}%)`]]; };
+  const inkOn = (c) => {
+    const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+    return 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]) > 0.3 ? "#0b0d12" : "#ffffff";
+  };
+
+  // ── The picture: a wallpaper with a window holding a sunset and six swatches ──
+  const SWATCHES = ["#FF5A5F", "#FFB020", "#3DDC84", "#2D9CFF", "#A45BFF", "#FF4FA3"];
+  let W = 0, H = 0, dpr = 1, spots = [];
+  const rr = (x, y, w, h, r) => { cx.beginPath(); cx.roundRect(x, y, w, h, r); };
+  const bloom = (x, y, r, c) => { const g = cx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, c); g.addColorStop(1, "rgba(0,0,0,0)"); cx.fillStyle = g; cx.fillRect(0, 0, W, H); };
+  function paint() {
+    const r = stage.getBoundingClientRect();
+    W = Math.round(r.width); H = Math.round(r.height); dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (!W || !H) return;
+    pic.width = Math.round(W * dpr); pic.height = Math.round(H * dpr);
+    lens.width = lens.height = Math.round(LENS * dpr);
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const wall = cx.createLinearGradient(0, 0, W * 0.4, H);
+    wall.addColorStop(0, "#1a3fb0"); wall.addColorStop(1, "#0e1b4d");
+    cx.fillStyle = wall; cx.fillRect(0, 0, W, H);
+    bloom(W * 0.2, H * 0.3, W * 0.45, "rgba(59,108,246,.85)");
+    bloom(W * 0.82, H * 0.18, W * 0.38, "rgba(34,184,232,.7)");
+    bloom(W * 0.6, H * 1.05, W * 0.5, "rgba(124,58,237,.85)");
+    // the window
+    // it ends 18 px short of the card: beside it on wide screens, above it on phones
+    const R = narrow.matches ? { x: W * 0.05, y: 40, w: W * 0.9, h: card.offsetTop - 18 - 40 } : { x: W * 0.04, y: 44, w: card.offsetLeft - 18 - W * 0.04, h: H - 44 - 30 };
+    hint.style.left = narrow.matches ? "" : R.x + "px"; hint.style.width = narrow.matches ? "" : R.w + "px";
+    cx.save(); cx.shadowColor = "rgba(0,0,0,.45)"; cx.shadowBlur = 30; cx.shadowOffsetY = 12;
+    rr(R.x, R.y, R.w, R.h, 14); cx.fillStyle = "#f5f6fa"; cx.fill(); cx.restore();
+    ["#FF5F57", "#FEBC2E", "#28C840"].forEach((c, i) => { cx.beginPath(); cx.arc(R.x + 16 + i * 16, R.y + 15, 5, 0, 7); cx.fillStyle = c; cx.fill(); });
+    cx.fillStyle = "#6b7280"; cx.font = "600 11px Inter, system-ui, sans-serif"; cx.textAlign = "center"; cx.textBaseline = "middle";
+    cx.fillText("brand-board.png", R.x + R.w / 2 + 20, R.y + 15);
+    const C = { x: R.x + 10, y: R.y + 30, w: R.w - 20, h: R.h - 40 };
+    const I = { x: C.x, y: C.y, w: Math.round(C.w * 0.58), h: C.h };
+    // the sunset
+    cx.save(); rr(I.x, I.y, I.w, I.h, 10); cx.clip();
+    const sky = cx.createLinearGradient(0, I.y, 0, I.y + I.h * 0.8);
+    sky.addColorStop(0, "#3A1C71"); sky.addColorStop(0.55, "#D76D77"); sky.addColorStop(1, "#FFAF7B");
+    cx.fillStyle = sky; cx.fillRect(I.x, I.y, I.w, I.h);
+    const sun = { x: I.x + I.w * 0.62, y: I.y + I.h * 0.56, r: Math.min(I.w, I.h) * 0.15 };
+    const glow = cx.createRadialGradient(sun.x, sun.y, sun.r, sun.x, sun.y, sun.r * 2.6);
+    glow.addColorStop(0, "rgba(255,209,102,.55)"); glow.addColorStop(1, "rgba(255,209,102,0)");
+    cx.fillStyle = glow; cx.fillRect(I.x, I.y, I.w, I.h);
+    cx.beginPath(); cx.arc(sun.x, sun.y, sun.r, 0, 7); cx.fillStyle = "#FFD166"; cx.fill();
+    const ridge = (pts, c) => { cx.beginPath(); cx.moveTo(I.x, I.y + I.h); pts.forEach(([px, py]) => cx.lineTo(I.x + I.w * px, I.y + I.h * py)); cx.lineTo(I.x + I.w, I.y + I.h); cx.closePath(); cx.fillStyle = c; cx.fill(); };
+    ridge([[0, 0.7], [0.16, 0.56], [0.3, 0.66], [0.46, 0.52], [0.62, 0.68], [0.8, 0.58], [1, 0.7]], "#6A3093");
+    ridge([[0, 0.8], [0.2, 0.68], [0.38, 0.78], [0.56, 0.7], [0.76, 0.8], [0.9, 0.73], [1, 0.79]], "#2E1A47");
+    const sea = cx.createLinearGradient(0, I.y + I.h * 0.84, 0, I.y + I.h);
+    sea.addColorStop(0, "#1B2A6B"); sea.addColorStop(1, "#0F1640");
+    cx.fillStyle = sea; cx.fillRect(I.x, I.y + I.h * 0.84, I.w, I.h * 0.16);
+    cx.fillStyle = "rgba(255,209,102,.75)";
+    [[0.88, 0.5], [0.92, 0.34], [0.96, 0.2]].forEach(([py, f]) => cx.fillRect(sun.x - sun.r * f * 1.6, I.y + I.h * py, sun.r * f * 3.2, 2));
+    cx.restore();
+    // the swatches, two columns of three
+    const S = { x: I.x + I.w + 10, y: C.y, w: C.w - I.w - 10, h: C.h }, gap = 8;
+    const tw = (S.w - gap) / 2, th = (S.h - gap * 2) / 3;
+    const tiles = SWATCHES.map((c, i) => {
+      const x = S.x + (i % 2) * (tw + gap), y = S.y + Math.floor(i / 2) * (th + gap);
+      rr(x, y, tw, th, 8); cx.fillStyle = c; cx.fill();
+      return { x: x + tw / 2, y: y + th / 2 };
+    });
+    // where the untouched pointer goes, in turn
+    const at = (fx, fy) => ({ x: I.x + I.w * fx, y: I.y + I.h * fy });
+    spots = [tiles[4], { x: sun.x, y: sun.y }, tiles[3], at(0.3, 0.62), tiles[0], at(0.22, 0.16), tiles[1], tiles[5], at(0.4, 0.93), tiles[2]];
+    if (!pos) pos = { ...spots[0] };
+    if (loupe.classList.contains("on")) aim(pos.x, pos.y);
+  }
+
+  // ── The loupe ──
+  let pos = null;
+  const sampleAt = (x, y) => {
+    const sx = Math.min(pic.width - 1 - HALF, Math.max(HALF, Math.floor(x * dpr)));
+    const sy = Math.min(pic.height - 1 - HALF, Math.max(HALF, Math.floor(y * dpr)));
+    return [sx, sy];
+  };
+  const colourAt = (x, y) => { const [sx, sy] = sampleAt(x, y); const d = cx.getImageData(sx, sy, 1, 1).data; return [d[0], d[1], d[2]]; };
+  function aim(x, y) {
+    pos = { x, y };
+    const [sx, sy] = sampleAt(x, y), L = lens.width, cell = L / CELLS;
+    lx.imageSmoothingEnabled = false;
+    lx.clearRect(0, 0, L, L);
+    lx.drawImage(pic, sx - HALF, sy - HALF, CELLS, CELLS, 0, 0, L, L);
+    lx.strokeStyle = "rgba(0,0,0,.16)"; lx.lineWidth = 1;
+    lx.beginPath();
+    for (let i = 1; i < CELLS; i++) { const p = Math.round(i * cell) + 0.5; lx.moveTo(p, 0); lx.lineTo(p, L); lx.moveTo(0, p); lx.lineTo(L, p); }
+    lx.stroke();
+    const c0 = HALF * cell;
+    lx.lineWidth = 2 * dpr; lx.strokeStyle = "#000"; lx.strokeRect(c0, c0, cell, cell);
+    lx.lineWidth = dpr; lx.strokeStyle = "#fff"; lx.strokeRect(c0 + 1.5 * dpr, c0 + 1.5 * dpr, cell - 3 * dpr, cell - 3 * dpr);
+    const hex = toHex(colourAt(x, y));
+    hexEl.textContent = hex; chip.style.background = hex;
+    label.classList.toggle("up", y + LENS / 2 + 44 > H);
+    loupe.style.transform = `translate(${x - LENS / 2}px, ${y - LENS / 2}px)`;
+  }
+
+  // ── The card ──
+  let picked = "", recent = ["#2D9CFF", "#FFB020", "#3DDC84"];
+  function show(hex, keepOrder) {
+    picked = hex;
+    const c = fromHex(hex);
+    swatch.textContent = hex; swatch.style.background = hex; swatch.style.color = inkOn(c);
+    swatch.classList.remove("flash"); void swatch.offsetWidth; swatch.classList.add("flash");
+    rows.innerHTML = formats(c).map(([k, v]) => `<div class="cpw-row"><small>${k}</small><span class="cpw-v">${v}</span><button class="cpw-copy" type="button" data-copy="${v}" aria-label="Copy ${k} ${v}">${COPY}</button></div>`).join("");
+    if (!keepOrder) recent = [hex, ...recent.filter((h) => h !== hex)].slice(0, 7);
+    recentEl.innerHTML = recent.map((h) => `<button type="button" class="${h === hex ? "on" : ""}" style="background:${h}" data-hex="${h}" aria-label="Show ${h}"></button>`).join("");
+  }
+  function copy(text, btn) {
+    const done = () => {
+      toast(`Copied ${text}`);
+      if (!btn) return;
+      btn.classList.add("done"); btn.innerHTML = TICK;
+      setTimeout(() => { btn.classList.remove("done"); btn.innerHTML = COPY; }, 1400);
+    };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, () => toast("Couldn't copy here: select the text instead"));
+    else toast("Couldn't copy here: select the text instead");
+  }
+  rows.addEventListener("click", (e) => { const b = e.target.closest(".cpw-copy"); if (b) copy(b.dataset.copy, b); });
+  swatch.addEventListener("click", () => copy(picked, null));
+  recentEl.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) show(b.dataset.hex, true); });
+  const pick = (x, y) => {
+    show(toHex(colourAt(x, y)));
+    loupe.classList.add("pick"); setTimeout(() => loupe.classList.remove("pick"), 160);
+  };
+
+  // ── The visitor's pointer ──
+  let user = false, seen = false, leftAt = 0;
+  const local = (e) => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  stage.addEventListener("pointermove", (e) => {
+    if (card.contains(e.target)) { loupe.classList.remove("on"); stage.classList.remove("live"); return; }
+    user = true; stage.classList.add("touched", "live"); loupe.classList.add("on");
+    const p = local(e); aim(p.x, p.y);
+  });
+  stage.addEventListener("pointerleave", () => { user = false; leftAt = performance.now(); loupe.classList.remove("on"); stage.classList.remove("live"); });
+  pic.addEventListener("click", (e) => {
+    const p = local(e);
+    stage.classList.add("touched"); loupe.classList.add("on"); aim(p.x, p.y); pick(p.x, p.y);
+    leftAt = performance.now();
+    if (e.pointerType && e.pointerType !== "mouse") setTimeout(() => { if (!user) loupe.classList.remove("on"); }, 900);
+  });
+
+  // ── Untouched, an unseen hand picks one colour after another ──
+  const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+  const glide = (to) => new Promise((done) => {
+    const from = { ...pos }, t0 = performance.now(), dur = 850;
+    const step = (t) => {
+      if (user || !seen) return done(false);
+      const k = Math.min(1, (t - t0) / dur), e = ease(k);
+      aim(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e);
+      if (k < 1) requestAnimationFrame(step); else done(true);
+    };
+    requestAnimationFrame(step);
+  });
+  async function tour() {
+    for (let n = 0; ; ) {
+      await nap(400);
+      if (user || !seen || !spots.length || performance.now() - leftAt < 2500) continue;
+      loupe.classList.add("on");
+      const s = spots[n % spots.length];
+      if (!(await glide(s))) continue;
+      await nap(380); if (user) continue;
+      pick(s.x, s.y); n++;
+      await nap(1700);
+    }
+  }
+
+  paint();
+  show(SWATCHES[4]);
+  new ResizeObserver(() => paint()).observe(stage);
+  if (document.fonts) document.fonts.ready.then(paint);
+  if (!reduceMotion && "IntersectionObserver" in window) {
+    new IntersectionObserver(([en]) => { seen = en.isIntersecting; if (!seen && !user) loupe.classList.remove("on"); }, { threshold: 0.35 }).observe(stage);
+    tour();
+  }
+})();
+
 /* ───────── Reveal on scroll ───────── */
 if ("IntersectionObserver" in window && !reduceMotion) {
   // threshold 0: a block shows as soon as its top edge is a little way into the screen, however

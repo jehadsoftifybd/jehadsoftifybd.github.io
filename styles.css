@@ -1440,3 +1440,67 @@ kbd { display: inline-block; min-width: 1.6em; padding: 2px 8px; border-radius: 
   .mm-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .mm-cards .mm-card:nth-child(n+4) { display: none; }
 }
+
+/* ── What's new: Color Picker (0.9.19). A full-width card with the picture on the left and the text on the right;
+   the loupe and the result card copy the app's own (.cpk-loupe / .ccard). ── */
+.nw-card.nw-split { flex-direction: row; }
+.nw-split .nw-stage { flex: 1.45 1 0; min-width: 0; height: 410px; }
+.nw-split .nw-txt { flex: 1 1 0; justify-content: center; padding: 32px 36px; }
+.cpw-stage { background: #0e1b4d; }
+.cpw-stage.live { cursor: none; }
+.cpw-pic { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.cpw-hint { position: absolute; left: 4%; width: 58%; top: 14px; text-align: center; font-size: .82rem; color: rgba(255,255,255,.62); pointer-events: none; transition: opacity .4s; }
+.cpw-stage.touched .cpw-hint { opacity: 0; }
+.cpw-loupe { position: absolute; left: 0; top: 0; width: 132px; height: 132px; pointer-events: none; z-index: 2; opacity: 0; transition: opacity .2s; will-change: transform; }
+.cpw-loupe.on { opacity: 1; }
+.cpw-lens { display: block; width: 132px; height: 132px; border-radius: 50%; image-rendering: pixelated; transition: transform .14s;
+  box-shadow: 0 0 0 2px rgba(255,255,255,.92), 0 0 0 3.5px rgba(0,0,0,.5), 0 10px 28px rgba(0,0,0,.45); }
+.cpw-loupe.pick .cpw-lens { transform: scale(.9); }
+.cpw-label { position: absolute; left: 50%; top: calc(100% + 10px); transform: translateX(-50%); display: flex; align-items: center; gap: 7px; padding: 5px 11px 5px 6px;
+  border-radius: 999px; white-space: nowrap; color: #fff; font: 650 12px/1 "Segoe UI Variable Text", "Segoe UI", var(--font);
+  background: rgba(18,20,28,.84); backdrop-filter: blur(14px) saturate(1.4); box-shadow: 0 6px 18px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.14); }
+.cpw-label.up { top: auto; bottom: calc(100% + 10px); }
+.cpw-chip { width: 15px; height: 15px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255,255,255,.55); }
+.cpw-hex { font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: .03em; }
+.cpw-card { position: absolute; right: 5%; top: 50%; z-index: 3; width: 238px; transform: translateY(-50%); display: flex; flex-direction: column; gap: 9px; padding: 10px 12px 12px;
+  border-radius: 20px; color: #eef2fb; font: 500 13px/1.3 "Segoe UI Variable Text", "Segoe UI", var(--font); cursor: default;
+  background: rgba(12,14,24,.6); background-image: radial-gradient(80% 60% at 0% 0%, rgba(120,150,255,.16), transparent 70%), radial-gradient(70% 55% at 100% 100%, rgba(255,120,190,.12), transparent 70%);
+  backdrop-filter: blur(22px) saturate(1.6); -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  box-shadow: 0 18px 40px rgba(0,0,0,.45), 0 1px 4px rgba(0,0,0,.3), inset 0 0 0 1px rgba(255,255,255,.14); }
+.cpw-head { display: flex; align-items: center; gap: 8px; height: 24px; }
+.cpw-logo { width: 20px; height: 20px; flex: none; }
+.cpw-head b { flex: 1; font-weight: 650; }
+.cpw-x { width: 22px; text-align: center; font-size: 17px; line-height: 1; color: rgba(255,255,255,.5); }
+.cpw-swatch { height: 58px; border: 0; border-radius: 13px; display: flex; align-items: flex-end; padding: 0 11px 8px; cursor: pointer; text-align: left;
+  font: 700 15px/1 "Segoe UI Variable Text", "Segoe UI", var(--font); letter-spacing: .04em;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.2), 0 6px 16px rgba(0,0,0,.22); transition: background-color .35s, color .35s, transform .12s; }
+.cpw-swatch:active { transform: scale(.985); }
+.cpw-swatch.flash { animation: cpw-flash .45s; }
+@keyframes cpw-flash { 0% { transform: scale(.95); } 60% { transform: scale(1.02); } 100% { transform: none; } }
+.cpw-rows { display: flex; flex-direction: column; gap: 4px; }
+.cpw-row { display: grid; grid-template-columns: 34px 1fr 26px; align-items: center; height: 30px; padding: 0 2px 0 10px; border-radius: 9px;
+  background: rgba(255,255,255,.055); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+.cpw-row small { font-size: 10px; font-weight: 700; letter-spacing: .07em; color: rgba(255,255,255,.55); }
+.cpw-v { font: 600 12px/1 "Cascadia Mono", Consolas, ui-monospace, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; }
+.cpw-copy { width: 26px; height: 26px; border: 0; border-radius: 7px; display: grid; place-items: center; padding: 0; cursor: pointer; background: transparent; color: rgba(255,255,255,.55); }
+.cpw-copy:hover, .cpw-copy:focus-visible { background: rgba(255,255,255,.13); color: #fff; }
+.cpw-copy.done { color: #34c759; }
+.cpw-copy svg { width: 15px; height: 15px; }
+.cpw-foot { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+.cpw-recent { flex: 1; min-width: 0; display: flex; gap: 5px; overflow: hidden; padding: 3px 2px; }
+.cpw-recent button { flex: none; width: 14px; height: 14px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.35), 0 1px 3px rgba(0,0,0,.3); }
+.cpw-recent button.on { outline: 2px solid #4cc2ff; outline-offset: 1.5px; }
+.cpw-again { flex: none; height: 26px; padding: 0 10px; border-radius: 8px; display: flex; align-items: center; background: #4cc2ff; color: #0b0d12; font-weight: 650; font-size: 12px; }
+.cpw-chips span { color: #c7d2fe; background: rgba(99,102,241,.14); border-color: rgba(129,140,248,.32); }
+.cpw-chips span:first-child { color: #0b0d12; background: #4cc2ff; border-color: #4cc2ff; }
+@media (max-width: 1000px) {
+  .nw-card.nw-split { flex-direction: column; }
+  .nw-split .nw-stage { flex: none; height: 400px; }
+  .nw-split .nw-txt { padding: 20px 24px 24px; }
+}
+@media (max-width: 640px) {
+  .nw-split .nw-stage { height: 560px; }
+  .cpw-hint { left: 0; width: 100%; top: 10px; }
+  .cpw-card { right: auto; left: 50%; top: auto; bottom: 16px; transform: translateX(-50%); }
+}
